@@ -12,21 +12,13 @@ import {
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Modal from "@mui/material/Modal";
-import { Card, Grid, TextField, Typography } from "@mui/material";
+import { Card, Grid, Typography } from "@mui/material";
 import ShareIcon from "@mui/icons-material/Share";
 import BASE_URL from "Base/api";
 import DocSubType from "pages/inquiry/Types/docSubType";
 import { toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
-import { formatDateWithTime } from "@/components/utils/formatHelper";
 import IsAppSettingEnabled from "@/components/utils/IsAppSettingEnabled";
-// import { Font } from "@react-pdf/renderer";
-
-// Font.register({
-//   family: "CustomFont",
-//   src: "@/public/fonts/times/timesnewroman.ttf",
-// });
-
 const style = {
   position: "absolute",
   top: "50%",
@@ -155,6 +147,8 @@ export default function ViewQuotation({
   termDay,
   handoverDate,
   url,
+  isDisabled,
+  onCloseModal
 }) {
   const today = new Date();
   const [open, setOpen] = useState(false);
@@ -185,7 +179,7 @@ export default function ViewQuotation({
   const fetchCustomerDetails = async () => {
     try {
       const response = await fetch(
-        `${BASE_URL}/Customer/GetCustomerDetailByID?customerId=${quotDetails.customerDetils.id}`,
+        `${BASE_URL}/Customer/GetCustomerDetailByID?customerId=${quotDetails.customerDetails.id}`,
         {
           method: "GET",
           headers: {
@@ -249,8 +243,9 @@ export default function ViewQuotation({
         throw new Error("Failed");
       }
       const data = await response.json();
+      const excluded = [5, 6, 7];
       const filteredData = data.result.filter(
-        (item) => item.documentSubContentType !== 5
+        (item) => !excluded.includes(item.documentSubContentType)
       );
       const firstResult = filteredData.length > 0 ? filteredData[0] : null;
       if (firstResult) {
@@ -273,7 +268,7 @@ export default function ViewQuotation({
   };
 
   const handleShareNow = async () => {
-    const cus = quotDetails.customerDetils;
+    const cus = quotDetails.customerDetails;
 
     const data = {
       InquiryId: quotDetails.inquiryID,
@@ -283,7 +278,7 @@ export default function ViewQuotation({
       SellingPrice: quotDetails.apprvedSellingPrice,
       UnitCost: quotDetails.apprvedUnitCost,
       TotalCost: quotDetails.apprvedTotalCost,
-      Quantity: quotDetails.apprvedTotalUnits,
+      Quantity: quotDetails.apprvedTotalUnits || quotDetails.totalUnits,
       Revenue: quotDetails.apprvedRevanue,
       TotalProfit: quotDetails.apprvedTotalProfit,
       QuotationId: quotDetails.id,
@@ -295,7 +290,7 @@ export default function ViewQuotation({
       AdvancePaymentPercentage: percentage,
       ValidDays: validDate,
       WorkingDays: handoverDate,
-      CreditTermDays: termDay,
+      CreditTermDays: termDay || 0,
       SelectedOption: selectedOption,
       CustomerId: cus.id,
       CustomerName: cus.firstName + " " + cus.lastName,
@@ -347,6 +342,7 @@ export default function ViewQuotation({
           body: JSON.stringify(data),
         });
         const result = await res.json();
+        onCloseModal();
       } catch (err) {
         toast.error(err.message || "");
       } finally {
@@ -421,38 +417,38 @@ export default function ViewQuotation({
           <Text style={styles.date}>{selectedDate}</Text>
           <Text style={styles.inquiryCode}>{quotDetails.inqCode}</Text>
           <Text style={styles.add}>
-            {quotDetails.customerDetils ? (
+            {quotDetails.customerDetails ? (
               <>
-                {quotDetails.customerDetils.title}{" "}
-                {quotDetails.customerDetils.firstName}{" "}
-                {quotDetails.customerDetils.lastName},
+                {quotDetails.customerDetails.title}{" "}
+                {quotDetails.customerDetails.firstName}{" "}
+                {quotDetails.customerDetails.lastName},
               </>
             ) : (
               "Invalid Customer"
             )}
           </Text>
           <Text style={styles.addDesi}>
-            {quotDetails.customerDetils ? (
-              <>{quotDetails.customerDetils.designation},</>
+            {quotDetails.customerDetails ? (
+              <>{quotDetails.customerDetails.designation},</>
             ) : (
               ""
             )}
           </Text>
           <Text style={styles.add}>
-            {quotDetails.customerDetils ? (
-              <>{quotDetails.customerDetils.company},</>
+            {quotDetails.customerDetails ? (
+              <>{quotDetails.customerDetails.company},</>
             ) : (
               ""
             )}
           </Text>
           <Text style={styles.add}>
-            {quotDetails.customerDetils ? (
+            {quotDetails.customerDetails ? (
               <>
-                {quotDetails.customerDetils.addressLine1}
-                {quotDetails.customerDetils.addressLine2 &&
-                  `, ${quotDetails.customerDetils.addressLine2}`}
-                {quotDetails.customerDetils.addressLine3 &&
-                  `, ${quotDetails.customerDetils.addressLine3}`}
+                {quotDetails.customerDetails.addressLine1}
+                {quotDetails.customerDetails.addressLine2 &&
+                  `, ${quotDetails.customerDetails.addressLine2}`}
+                {quotDetails.customerDetails.addressLine3 &&
+                  `, ${quotDetails.customerDetails.addressLine3}`}
               </>
             ) : (
               ""
@@ -469,7 +465,7 @@ export default function ViewQuotation({
             <View style={{ flexGrow: 1 }}>
               <Text style={styles.tablecell}>QTY</Text>
               <Text style={styles.tablecell2}>
-                {quotDetails.apprvedTotalUnits}
+                {quotDetails.apprvedTotalUnits || quotDetails.totalUnits}
               </Text>
             </View>
             <View style={{ flexGrow: 1 }}>
@@ -641,7 +637,7 @@ export default function ViewQuotation({
   };
   return (
     <>
-      <Button onClick={handleOpen} variant="contained">
+      <Button onClick={handleOpen} disabled={isDisabled} variant="contained">
         View PDF
       </Button>
 

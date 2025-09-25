@@ -31,8 +31,6 @@ const style = {
   left: "50%",
   transform: "translate(-50%, -50%)",
   width: { lg: 700, xs: 350 },
-  maxHeight: '90vh',
-  overflowY: 'scroll',
   bgcolor: "background.paper",
   boxShadow: 24,
   p: 3,
@@ -219,108 +217,75 @@ export default function AddShift({ fetchItems }) {
                         Start Shift
                       </Typography>
                     </Grid>
-                    <Grid item xs={12} lg={3} mt={2}>
-                      <Typography
-                        sx={{
-                          fontWeight: "500",
-                          fontSize: "14px",
-                          mb: "5px",
-                        }}
-                      >
-                        Terminal
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={12} lg={5} mt={2}>
-                      <FormControl fullWidth>
-                        <Field
-                          as={TextField}
-                          select
-                          fullWidth
-                          name="TerminalId"
-                          size="small"
-                          onChange={(e) => {
-                            setFieldValue("TerminalId", e.target.value);
+                  </Grid>
+                  <Box sx={{maxHeight: '60vh',overflowY: 'scroll'}}>
+                    <Grid container>
+                      <Grid item xs={12} lg={3} mt={2}>
+                        <Typography
+                          sx={{
+                            fontWeight: "500",
+                            fontSize: "14px",
+                            mb: "5px",
                           }}
                         >
-                          {terminalList.length === 0 ? (
-                            <MenuItem disabled color="error">
-                              No Terminals Available
-                            </MenuItem>
-                          ) : (
-                            terminalList.map((terminal, index) => (
-                              <MenuItem key={index} value={terminal.id}>
-                                {terminal.code}
+                          Terminal
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={12} lg={5} mt={2}>
+                        <FormControl fullWidth>
+                          <Field
+                            as={TextField}
+                            select
+                            fullWidth
+                            name="TerminalId"
+                            size="small"
+                            onChange={(e) => {
+                              setFieldValue("TerminalId", e.target.value);
+                            }}
+                          >
+                            {terminalList.length === 0 ? (
+                              <MenuItem disabled color="error">
+                                No Terminals Available
                               </MenuItem>
-                            ))
+                            ) : (
+                              terminalList.map((terminal, index) => (
+                                <MenuItem key={index} value={terminal.id}>
+                                  {terminal.code}
+                                </MenuItem>
+                              ))
+                            )}
+                          </Field>
+                          {touched.TerminalId && Boolean(errors.TerminalId) && (
+                            <Typography variant="caption" color="error">
+                              {errors.TerminalId}
+                            </Typography>
                           )}
-                        </Field>
-                        {touched.TerminalId && Boolean(errors.TerminalId) && (
-                          <Typography variant="caption" color="error">
-                            {errors.TerminalId}
-                          </Typography>
-                        )}
-                      </FormControl>
-                    </Grid>
-                    <Grid item xs={12}>
-                      <Typography fontWeight={500} my={1}>
-                        Cash Denominations
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={12} lg={6}>
-                      <TableContainer>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Value</TableCell>
-                              <TableCell>X</TableCell>
-                              <TableCell>Qty</TableCell>
-                              <TableCell>Total</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {cashData.slice(0, 5).map((row, index) => (
-                              <TableRow key={row.val}>
-                                <TableCell>{row.val}</TableCell>
+                        </FormControl>
+                      </Grid>
+                      <Grid item xs={12}>
+                        <Typography fontWeight={500} my={1}>
+                          Cash Denominations
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={12} lg={6}>
+                        <TableContainer>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Value</TableCell>
                                 <TableCell>X</TableCell>
-                                <TableCell>
-                                  <TextField
-                                    inputRef={index === 0 ? inputRef : null}
-                                    type="number"
-                                    size="small"
-                                    value={row.qty}
-                                    onChange={(e) =>
-                                      updateQty(index, e.target.value)
-                                    }
-                                  />
-                                </TableCell>
-                                <TableCell>{row.total.toFixed(2)}</TableCell>
+                                <TableCell>Qty</TableCell>
+                                <TableCell>Total</TableCell>
                               </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
-                    </Grid>
-
-                    <Grid item xs={12} lg={6}>
-                      <TableContainer>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Value</TableCell>
-                              <TableCell>X</TableCell>
-                              <TableCell>Qty</TableCell>
-                              <TableCell>Total</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {cashData.slice(5).map((row, idx) => {
-                              const index = idx + 5;
-                              return (
+                            </TableHead>
+                            <TableBody>
+                              {cashData.slice(0, 5).map((row, index) => (
                                 <TableRow key={row.val}>
                                   <TableCell>{row.val}</TableCell>
                                   <TableCell>X</TableCell>
                                   <TableCell>
                                     <TextField
+                                      inputRef={index === 0 ? inputRef : null}
                                       type="number"
                                       size="small"
                                       value={row.qty}
@@ -331,33 +296,71 @@ export default function AddShift({ fetchItems }) {
                                   </TableCell>
                                   <TableCell>{row.total.toFixed(2)}</TableCell>
                                 </TableRow>
-                              );
-                            })}
-                          </TableBody>
-                          <TableFooter>
-                            <TableRow>
-                              <TableCell colSpan={3}>Total Amount</TableCell>
-                              <TableCell>{getTotalAmount().toFixed(2)}</TableCell>
-                            </TableRow>
-                          </TableFooter>
-                        </Table>
-                      </TableContainer>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+                      </Grid>
+
+                      <Grid item xs={12} lg={6}>
+                        <TableContainer>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Value</TableCell>
+                                <TableCell>X</TableCell>
+                                <TableCell>Qty</TableCell>
+                                <TableCell>Total</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {cashData.slice(5).map((row, idx) => {
+                                const index = idx + 5;
+                                return (
+                                  <TableRow key={row.val}>
+                                    <TableCell>{row.val}</TableCell>
+                                    <TableCell>X</TableCell>
+                                    <TableCell>
+                                      <TextField
+                                        type="number"
+                                        size="small"
+                                        value={row.qty}
+                                        onChange={(e) =>
+                                          updateQty(index, e.target.value)
+                                        }
+                                      />
+                                    </TableCell>
+                                    <TableCell>{row.total.toFixed(2)}</TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                            </TableBody>
+                            <TableFooter>
+                              <TableRow>
+                                <TableCell colSpan={3}>Total Amount</TableCell>
+                                <TableCell>{getTotalAmount().toFixed(2)}</TableCell>
+                              </TableRow>
+                            </TableFooter>
+                          </Table>
+                        </TableContainer>
+                      </Grid>
+                    </Grid>
+                  </Box>
+                  <Grid container>
+                    <Grid item xs={12} display="flex" justifyContent="space-between" mt={2}>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={handleClose}
+                      >
+                        Cancel
+                      </Button>
+                      <Button type="submit" variant="contained">
+                        Save
+                      </Button>
                     </Grid>
                   </Grid>
 
-
-                  <Grid item xs={12} display="flex" justifyContent="space-between" mt={2}>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={handleClose}
-                    >
-                      Cancel
-                    </Button>
-                    <Button type="submit" variant="contained">
-                      Save
-                    </Button>
-                  </Grid>
                 </Grid>
               </Form>
             )}

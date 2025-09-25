@@ -93,6 +93,7 @@ export default function Packages() {
                   <TableCell>Description</TableCell>
                   <TableCell>Duration</TableCell>
                   <TableCell>Rate</TableCell>
+                  <TableCell>Package Cost</TableCell>
                   <TableCell>Cover Image</TableCell>
                   <TableCell>Active</TableCell>
                   <TableCell align="right">Action</TableCell>
@@ -101,7 +102,7 @@ export default function Packages() {
               <TableBody>
                 {packageList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={8}>
                       <Typography color="error">No Packages Available</Typography>
                     </TableCell>
                   </TableRow>
@@ -114,8 +115,9 @@ export default function Packages() {
                           {item.description}
                         </p>
                       </TableCell>
-                      <TableCell>{item.duration}</TableCell>
+                      <TableCell>{item.duration + " " + item.durationUnit}</TableCell>
                       <TableCell>{formatCurrency(item.rate)}</TableCell>
+                      <TableCell>{formatCurrency(item.packageCost)}</TableCell>
                       <TableCell>
                         {item.imageURL != "" ? <a href={item.imageURL} target="_blank">View</a> : ""}
                       </TableCell>

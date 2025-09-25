@@ -28,6 +28,10 @@ export const getModule = (type) => {
       return "Reservation Payments";
     case 14:
       return "Reservation Calendar";
+    case 15:
+      return "Production";
+    case 16:
+      return "Restaurant POS";
     default:
       return "N/A";
   }

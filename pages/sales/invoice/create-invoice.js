@@ -41,6 +41,7 @@ const InvoiceCreate = () => {
   const today = new Date();
   const [customers, setCustomers] = useState([]);
   const [isOutlet, setIsOutlet] = useState(false);
+  const [isItemSearch, setIsItemSearch] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [stock, setStock] = useState([]);
   const [total, setTotal] = useState(0);
@@ -199,12 +200,6 @@ const InvoiceCreate = () => {
     if (!item) {
       item = stock[0];
     }
-
-    const isDuplicate = rows.some(row => row.stockBalanceId === item.stockBalanceId);
-    // if (isDuplicate && AllowCostLessThanSelling) {
-    //   toast.warning("This outlet is already added.");
-    //   return;
-    // }
 
     const baseCostPrice = parseFloat(item.costPrice || 0);
     const uomValue = parseFloat(item.uomValue || 0);
@@ -463,21 +458,15 @@ const InvoiceCreate = () => {
 
     item = stockBalance[selectedIndex];
 
-    const isDuplicate = selectedRows.some(
-      (row) => row.stockBalanceId === item.id
-    );
-
-    // if (isDuplicate) {
-    //   toast.warning("This item is already added.");
-    //   return;
-    // }
     const newRow = {
       ...item,
       quantity: "",
       totalPrice: item.sellingPrice || 0,
+      rate: item.sellingPrice || 0,
       stockBalanceId: item.id,
       batchNumber: item.batchNumber || "",
       productName: item.productName || "",
+      packageName: item.productName || "",
     };
 
     setSelectedRows((prevRows) => {
@@ -534,8 +523,12 @@ const InvoiceCreate = () => {
       toast.info("Profit exceeds 50% of the cost price.");
     }
     const oldTotalPrice = row.totalPrice;
+    if (isBookingSystem) {
+      row.rate = newPrice;
+    } else {
+      row.sellingPrice = newPrice;
+    }
 
-    row.sellingPrice = newPrice;
     row.totalPrice = parseFloat(row.quantity) * newPrice;
 
     setSelectedRows(updatedRows);
@@ -901,19 +894,34 @@ const InvoiceCreate = () => {
             <Grid item xs={12} mt={3}>
               <Grid item xs={12} gap={1} mt={3} mb={1} display="flex">
                 {isBookingSystem ?
-                  <SearchPackageByName
-                    ref={searchRef}
-                    label="Search"
-                    placeholder="Search Items by name"
-                    fetchUrl={`${BASE_URL}/Package/GetPackagesByname`}
-                    onSelect={(item) => {
-                      handleAddPackage(item);
-                      setTimeout(() => {
-                        const newIndex = selectedRows.length;
-                        qtyRefs.current[newIndex]?.focus();
-                      }, 100);
-                    }}
-                  /> : <SearchItemByName
+                  (!isItemSearch ?
+                    <SearchPackageByName
+                      ref={searchRef}
+                      label="Search"
+                      placeholder="Search Items by name"
+                      fetchUrl={`${BASE_URL}/Package/GetPackagesByname`}
+                      onSelect={(item) => {
+                        handleAddPackage(item);
+                        setTimeout(() => {
+                          const newIndex = selectedRows.length;
+                          qtyRefs.current[newIndex]?.focus();
+                        }, 100);
+                      }}
+                    /> :
+                    <SearchItemByName
+                      ref={searchRef}
+                      label="Search"
+                      placeholder="Search Items by name"
+                      fetchUrl={`${BASE_URL}/Items/GetAllItemsWithoutZeroQty`}
+                      onSelect={(item) => {
+                        isOutlet ? handleItemStock(item) : handleCheckStockBalance(item);
+                        setTimeout(() => {
+                          const newIndex = selectedRows.length;
+                          qtyRefs.current[newIndex]?.focus();
+                        }, 100);
+                      }}
+                    />
+                  ) : <SearchItemByName
                     ref={searchRef}
                     label="Search"
                     placeholder="Search Items by name"
@@ -926,7 +934,11 @@ const InvoiceCreate = () => {
                       }, 100);
                     }}
                   />}
-
+                {isBookingSystem && (
+                  <Button variant={isItemSearch ? "contained" : "outlined"} size="small" color={isItemSearch ? "warning" : "secondary"} onClick={() => { setIsItemSearch(prev => !prev); setStock([]); setSelectedItem(); }}>
+                   Items
+                  </Button>
+                )}
                 {IsOutletAvailable && (
                   <Button variant={isOutlet ? "contained" : "outlined"} size="small" color={isOutlet ? "warning" : "secondary"} onClick={() => { setIsOutlet(prev => !prev); setStock([]); setSelectedItem(); }}>
                     Outlet
@@ -1010,7 +1022,7 @@ const InvoiceCreate = () => {
                             />
                           </TableCell>
                         )}
-                        {IsBatchNumberAvailable && (
+                        {IsExpireDateAvailable && (
                           <TableCell sx={{ p: 1 }}>
                             <TextField
                               sx={{ width: "150px" }}

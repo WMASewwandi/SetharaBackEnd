@@ -201,6 +201,19 @@ export default function InitialSummaryTable({ inquiry }) {
               </TableCell>
             </TableRow>
             <TableRow>
+              <TableCell sx={{ color: "#90a4ae" }}>Unit Price</TableCell>
+              <TableCell align="right" sx={{ color: "#90a4ae" }}>
+                {formatCurrency(inquiry ? inquiry.sellingPrice : 0)}
+              </TableCell>
+              <TableCell sx={{
+                background: "#a0b8f6", fontWeight: 'bold',
+                color:
+                  inquiry && (inquiry.approvedSellingPrice !== inquiry.sellingPrice) ? "blue" : "#fff"
+              }}>
+                {formatCurrency(inquiry ? inquiry.approvedSellingPrice : 0)}
+              </TableCell>
+            </TableRow>
+            <TableRow>
               <TableCell sx={{ color: "#90a4ae" }}>Profit Percentage</TableCell>
               <TableCell align="right" sx={{ color: "#90a4ae" }}>
                 {formatCurrency(inquiry ? inquiry.profitPercentage : 0)}

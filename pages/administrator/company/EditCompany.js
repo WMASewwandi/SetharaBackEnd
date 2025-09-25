@@ -20,6 +20,23 @@ import BASE_URL from "Base/api";
 import BorderColorIcon from "@mui/icons-material/BorderColor";
 import getNext from "@/components/utils/getNext";
 import Modules from "./modules";
+import { styled } from "@mui/material/styles";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
+
+
 
 const style = {
   position: "absolute",
@@ -42,9 +59,11 @@ const validationSchema = Yup.object().shape({
 
 export default function EditCompany({ item, fetchItems }) {
   const { data: code } = getNext(`12`);
+  const [image,setImage] = useState("");
   const [open, setOpen] = useState(false);
   const [warehouseCode, setWarehouseCode] = useState(null);
   const [tabIndex, setTabIndex] = useState(0);
+  const [logo, setLogo] = useState(null);
   const inputRef = useRef(null);
 
   const handleOpen = () => setOpen(true);
@@ -66,32 +85,44 @@ export default function EditCompany({ item, fetchItems }) {
 
   useEffect(() => {
     if (code) setWarehouseCode(code);
-  }, [code]);
 
-  const handleSubmit = (values) => {
-    const token = localStorage.getItem("token");
-    fetch(`${BASE_URL}/Company/UpdateCompany`, {
-      method: "POST",
-      body: JSON.stringify(values),
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.statusCode == 200) {
-          toast.success(data.message);
-          setOpen(false);
-          fetchItems();
-        } else {
-          toast.error(data.message);
-        }
-      })
-      .catch((error) => {
-        toast.error(error.message || "");
+    if(item){
+      setImage(item.companyLogo);
+    }
+  }, [code,item]);
+
+
+  const handleSubmit = async (values) => {
+    const formData = new FormData();
+
+    formData.append("Id", values.Id);
+    formData.append("Code", values.Code);
+    formData.append("Name", values.Name);
+    formData.append("Description", values.Description);
+    formData.append("ContactPerson", values.ContactPerson);
+    formData.append("ContactNumber", values.ContactNumber);
+    formData.append("CompanyLogo", logo ? logo : null);
+    // append fields
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${BASE_URL}/Company/UpdateCompany`, {
+        method: "POST",
+        body: formData,
+        headers: { Authorization: `Bearer ${token}` },
       });
+      const data = await response.json();
+      if (data.statusCode === 200) {
+        toast.success(data.message);
+        setOpen(false);
+        fetchItems();
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message || "");
+    }
   };
+
 
   return (
     <>
@@ -153,8 +184,12 @@ export default function EditCompany({ item, fetchItems }) {
                           fullWidth
                           name="ContactPerson"
                           size="small"
-                          error={touched.ContactPerson && !!errors.ContactPerson}
-                          helperText={touched.ContactPerson && errors.ContactPerson}
+                          error={
+                            touched.ContactPerson && !!errors.ContactPerson
+                          }
+                          helperText={
+                            touched.ContactPerson && errors.ContactPerson
+                          }
                         />
                       </Grid>
                       <Grid item xs={12}>
@@ -164,8 +199,12 @@ export default function EditCompany({ item, fetchItems }) {
                           fullWidth
                           name="ContactNumber"
                           size="small"
-                          error={touched.ContactNumber && !!errors.ContactNumber}
-                          helperText={touched.ContactNumber && errors.ContactNumber}
+                          error={
+                            touched.ContactNumber && !!errors.ContactNumber
+                          }
+                          helperText={
+                            touched.ContactNumber && errors.ContactNumber
+                          }
                         />
                       </Grid>
                       <Grid item xs={12}>
@@ -178,15 +217,48 @@ export default function EditCompany({ item, fetchItems }) {
                         />
                       </Grid>
                     </Grid>
+                    <Grid item xs={12} my={1}> 
+                       <Typography>Logo Upload</Typography>
+                      <Button
+                        component="label"
+                        role={undefined}
+                        variant="contained"
+                        fullWidth
+                        tabIndex={-1}
+                        startIcon={<CloudUploadIcon />}
+                      >
+                        Upload files
+                        <VisuallyHiddenInput
+                          type="file"
+                          onChange={(event) => {
+                            var file = event.target.files[0]
+                            setLogo(file);
+                            setImage(URL.createObjectURL(file));
+                          }}
+                          multiple
+                        />
+                      </Button>
+                    </Grid>
+                      <Grid item xs={12} my={1}>
+                      {image != "" ?
+                      <Box sx={{width: "100%",height: 200,backgroundSize: 'cover', backgroundImage: `url(${image})`}}></Box>
+                       : ""}
+                      
+                    </Grid>
                   </Box>
                 )}
 
                 {tabIndex === 1 && (
-                  <Modules handleClose={handleClose} item={item.id}/>
+                  <Modules handleClose={handleClose} item={item.id} />
                 )}
                 {tabIndex === 0 && (
                   <Box display="flex" justifyContent="space-between" mt={2}>
-                    <Button variant="outlined" color="error" onClick={handleClose} size="small">
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      onClick={handleClose}
+                      size="small"
+                    >
                       Cancel
                     </Button>
                     <Button type="submit" variant="contained" size="small">

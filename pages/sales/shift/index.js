@@ -117,8 +117,10 @@ export default function Shift() {
                 <TableRow>
                   <TableCell>Shift Code</TableCell>
                   <TableCell>Terminal</TableCell>
-                  <TableCell>Start Date & Time</TableCell>
-                  <TableCell>End Date & Time</TableCell>
+                  <TableCell>Warehouse</TableCell>
+                  <TableCell>User</TableCell>
+                  <TableCell>Start Date</TableCell>
+                  <TableCell>End Date</TableCell>
                   <TableCell>Start Amount</TableCell>
                   <TableCell>End Amount</TableCell>
                   <TableCell>Cash Inv. Total</TableCell>
@@ -143,6 +145,8 @@ export default function Shift() {
                     <TableRow key={index}>
                       <TableCell>{item.documentNo}</TableCell>
                       <TableCell>{item.terminalCode}</TableCell>
+                      <TableCell>{item.warehouseName}</TableCell>
+                      <TableCell>{item.createdUser}</TableCell>
                       <TableCell>{formatDateWithTime(item.startDate)}</TableCell>
                       <TableCell>{!item.isActive && formatDateWithTime(item.endDate)}</TableCell>
                       <TableCell>{formatCurrency(item.totalStartAmount)}</TableCell>

@@ -79,7 +79,6 @@ export default function ApprovedQuotation() {
   }, []);
 
   const navigateToEdit = (quotation) => {
-    console.log(quotation);
     router.push({
       pathname: "/quotations/edit",
       query: { id: quotation ? quotation.inquiryID : "", status: 1, option: quotation ? quotation.optionId : "" },
@@ -152,10 +151,10 @@ export default function ApprovedQuotation() {
                   >
                     <TableCell>{quotation.inqCode}</TableCell>
                     <TableCell>
-                      {quotation.customerDetils ? (
+                      {quotation.customerDetails ? (
                         <>
-                          {quotation.customerDetils.firstName}{" "}
-                          {quotation.customerDetils.lastName}
+                          {quotation.customerDetails.firstName}{" "}
+                          {quotation.customerDetails.lastName}
                         </>
                       ) : (
                         ""
@@ -177,7 +176,7 @@ export default function ApprovedQuotation() {
                         >
                           Edit
                         </Button> : ""}
-                        {print ? <PrintQuotation quotationDet={quotation} /> : ""}
+                        {print ? <PrintQuotation quotationDet={quotation} fetchItems={fetchQuotationList}/> : ""}
                         <Button
                           onClick={() => navigateToComparison(quotation)}
                           variant="outlined"

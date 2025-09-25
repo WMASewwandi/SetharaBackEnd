@@ -8,7 +8,6 @@ import {
   FormControlLabel,
   Grid,
   InputAdornment,
-  InputLabel,
   OutlinedInput,
   Radio,
   RadioGroup,
@@ -40,29 +39,42 @@ const errorStyle = {
   p: 4,
 };
 
-export default function PrintQuotation({ quotationDet }) {
+export default function PrintQuotation({ quotationDet, fetchItems }) {
   const [open, setOpen] = React.useState(false);
   const [scroll, setScroll] = React.useState("paper");
   const [errorOpen, setErrorOpen] = React.useState(false);
+  const [disabled, setDisabled] = useState(true);
   const handleOpen = (scrollType) => {
     setScroll(scrollType);
-    if (quotationDet.customerDetils) {
+    if (quotationDet.customerDetails) {
       setOpen(true);
     } else {
       setErrorOpen(true);
     }
   };
-  const handleClose = () => setOpen(false);
+
   const handleCloseError = () => setErrorOpen(false);
-  const [selectedOption, setSelectedOption] = useState("1");
+  const [selectedOption, setSelectedOption] = useState("");
   const [url, setUrl] = useState("");
   const currentDate = new Date().toISOString().split("T")[0];
   const [selectedDate, setSelectedDate] = useState(currentDate);
-  const [validDate, setValidDate] = useState("30");
-  const [termDays, setTermDays] = useState("30");
-  const [handoverDate, setHandoverDate] = useState("14");
+  const [validDate, setValidDate] = useState("");
+  const [termDays, setTermDays] = useState("");
+  const [handoverDate, setHandoverDate] = useState();
   const [selectedStartDate, setSelectedStartDate] = useState(currentDate);
-  const [percentage, setPercentage] = useState(50);
+  const [percentage, setPercentage] = useState();
+
+  const handleClose = () => {
+    setOpen(false);
+    setSelectedDate(currentDate);
+    setValidDate("");
+    setTermDays("")
+    setHandoverDate();
+    setSelectedStartDate(currentDate);
+    setPercentage();
+    setSelectedOption("");
+    fetchItems();
+  };
 
   function formatDate(dateString) {
     const date = new Date(dateString);
@@ -104,6 +116,7 @@ export default function PrintQuotation({ quotationDet }) {
   const handleTermDays = (value) => {
     setTermDays(value);
   };
+
   const fetchDocuments = async () => {
     try {
       const response = await fetch(
@@ -135,6 +148,29 @@ export default function PrintQuotation({ quotationDet }) {
     fetchDocuments();
   }, []);
 
+  useEffect(() => {
+    if (
+      selectedDate &&
+      selectedStartDate &&
+      percentage &&
+      validDate &&
+      handoverDate &&
+      selectedOption
+    ) {
+      if (selectedOption === "2" || selectedOption === "3") {
+        if (termDays) {
+          setDisabled(false);
+        } else {
+          setDisabled(true);
+        }
+      } else {
+        setDisabled(false);
+      }
+    } else {
+      setDisabled(true);
+    }
+  }, [selectedDate, selectedStartDate, percentage, validDate, handoverDate, termDays, selectedOption]);
+
   return (
     <>
       <Button variant="outlined" onClick={handleOpen}>
@@ -143,15 +179,26 @@ export default function PrintQuotation({ quotationDet }) {
       <Modal
         scroll={scroll}
         open={open}
-        onClose={handleClose}
+        // onClose={handleClose}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
         <Box sx={style} className="bg-black">
           <Grid container>
+            <Grid item xs={12}>
+              <Typography
+                variant="h5"
+                sx={{
+                  fontWeight: "500",
+                  mb: "12px",
+                }}
+              >
+                Quotation Details
+              </Typography>
+            </Grid>
             <Box sx={{ maxHeight: '60vh', overflowY: 'scroll' }}>
               <Grid container>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
+                <Grid item xs={12} lg={4} mt={1} p={1}>
                   <Typography
                     as="h5"
                     sx={{
@@ -171,7 +218,7 @@ export default function PrintQuotation({ quotationDet }) {
                     onChange={(e) => handleDateSelect(e.target.value)}
                   />
                 </Grid>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
+                <Grid item xs={12} lg={4} mt={1} p={1}>
                   <Typography
                     as="h5"
                     sx={{
@@ -191,7 +238,7 @@ export default function PrintQuotation({ quotationDet }) {
                     onChange={(e) => handleStartDateSelect(e.target.value)}
                   />
                 </Grid>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
+                <Grid item xs={12} lg={4} mt={1} p={1}>
                   <Typography
                     as="h5"
                     sx={{
@@ -213,7 +260,7 @@ export default function PrintQuotation({ quotationDet }) {
                     />
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
+                <Grid item xs={12} lg={4} mt={1} p={1}>
                   <Typography
                     as="h5"
                     sx={{
@@ -232,7 +279,7 @@ export default function PrintQuotation({ quotationDet }) {
                     />
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
+                <Grid item xs={12} lg={4} mt={1} p={1}>
                   <Typography
                     as="h5"
                     sx={{
@@ -256,85 +303,89 @@ export default function PrintQuotation({ quotationDet }) {
                     />
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} lg={6} mt={1} p={1}>
-                  <Typography
-                    as="h5"
-                    sx={{
-                      fontWeight: "500",
-                      fontSize: "14px",
-                      mb: "8px",
-                    }}
-                  >
-                    Credit Term Days
-                  </Typography>
-                  <FormControl fullWidth>
-                    <OutlinedInput
-                      value={termDays}
-                      id="outlined-adornment-amount"
-                      onChange={(e) => handleTermDays(e.target.value)}
-                      endAdornment={
-                        <InputAdornment position="start">Days</InputAdornment>
-                      }
-                    />
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} mt={1} p={1}>
-                  <Typography
-                    as="h5"
-                    sx={{
-                      fontWeight: "500",
-                      fontSize: "14px",
-                      mb: "8px",
-                    }}
-                  >
-                    Select Option
-                  </Typography>
-                  <FormControl>
-                    <RadioGroup
-                      aria-labelledby="demo-row-radio-buttons-group-label"
-                      defaultValue="1"
-                      name="radio-buttons-group"
-                      value={selectedOption}
-                      onChange={handleOptionChange}
+                {(selectedOption === "2" || selectedOption === "3") && (
+                  <Grid item xs={12} lg={4} mt={1} p={1}>
+                    <Typography
+                      as="h5"
+                      sx={{
+                        fontWeight: "500",
+                        fontSize: "14px",
+                        mb: "8px",
+                      }}
                     >
-                      <FormControlLabel
-                        value={1}
-                        control={<Radio />}
-                        label={
-                          <span>
-                            <strong>Option 1</strong> - {percentage}% Advance
-                            payment with the confirmation of the order & balance is
-                            due on prior to collection.
-                          </span>
+                      Credit Term Days
+                    </Typography>
+                    <FormControl fullWidth>
+                      <OutlinedInput
+                        value={termDays}
+                        id="outlined-adornment-amount"
+                        onChange={(e) => handleTermDays(e.target.value)}
+                        endAdornment={
+                          <InputAdornment position="start">Days</InputAdornment>
                         }
                       />
-                      <FormControlLabel
-                        sx={{ mt: 2 }}
-                        value={2}
-                        control={<Radio />}
-                        label={
-                          <span>
-                            <strong>Option 2</strong> - {percentage}% advance
-                            payment with the confirmation of the order & balance is
-                            due within {termDays} days credit after the delivery.
-                          </span>
-                        }
-                      />
-                      <FormControlLabel
-                        sx={{ mt: 2 }}
-                        value={3}
-                        control={<Radio />}
-                        label={
-                          <span>
-                            <strong>Option 3</strong> - Purchase Order (PO) with the
-                            confirmation of the order & payment is due within{" "}
-                            {termDays} days credit after the delivery.
-                          </span>
-                        }
-                      />
-                    </RadioGroup>
-                  </FormControl>
-                </Grid>
+                    </FormControl>
+                  </Grid>
+                )}
+                {percentage && (
+                  <Grid item xs={12} mt={1} p={1}>
+                    <Typography
+                      as="h5"
+                      sx={{
+                        fontWeight: "500",
+                        fontSize: "14px",
+                        mb: "8px",
+                      }}
+                    >
+                      Select Option
+                    </Typography>
+                    <FormControl>
+                      <RadioGroup
+                        aria-labelledby="demo-row-radio-buttons-group-label"
+                        defaultValue="1"
+                        name="radio-buttons-group"
+                        value={selectedOption}
+                        onChange={handleOptionChange}
+                      >
+                        <FormControlLabel
+                          value="1"
+                          control={<Radio />}
+                          label={
+                            <span>
+                              <strong>Option 1</strong> - {percentage}% Advance
+                              payment with the confirmation of the order & balance is
+                              due on prior to collection.
+                            </span>
+                          }
+                        />
+                        <FormControlLabel
+                          sx={{ mt: 2 }}
+                          value="2"
+                          control={<Radio />}
+                          label={
+                            <span>
+                              <strong>Option 2</strong> - {percentage}% advance
+                              payment with the confirmation of the order & balance is
+                              due within {termDays} days credit after the delivery.
+                            </span>
+                          }
+                        />
+                        <FormControlLabel
+                          sx={{ mt: 2 }}
+                          value="3"
+                          control={<Radio />}
+                          label={
+                            <span>
+                              <strong>Option 3</strong> - Purchase Order (PO) with the
+                              confirmation of the order & payment is due within {" "}
+                              {termDays} days credit after the delivery.
+                            </span>
+                          }
+                        />
+                      </RadioGroup>
+                    </FormControl>
+                  </Grid>
+                )}
               </Grid>
             </Box>
             <Grid item xs={12} mt={2}>
@@ -348,6 +399,8 @@ export default function PrintQuotation({ quotationDet }) {
                 termDay={termDays}
                 handoverDate={handoverDate}
                 url={url}
+                isDisabled={disabled}
+                onCloseModal={handleClose}
               />
               <Button
                 sx={{ ml: 1 }}

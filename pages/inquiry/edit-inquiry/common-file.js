@@ -177,7 +177,7 @@ export default function CommonFileUpload({ inquiry, onUpload }) {
                                 <ViewImage imageURL={commonImage} />
                             </Box>
                             <Typography variant="h5" fontWeight="bold">
-                                Common
+                                Special
                             </Typography>
                             <Box mt={1}>
                                 <input

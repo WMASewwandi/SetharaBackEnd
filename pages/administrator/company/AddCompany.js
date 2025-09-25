@@ -9,6 +9,21 @@ import * as Yup from "yup";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import BASE_URL from "Base/api";
+import { styled } from "@mui/material/styles";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
 
 const style = {
   position: "absolute",
@@ -31,8 +46,11 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function AddCompany({ fetchItems }) {
+  const [errors, setErrors] = useState([]);
+  const [image, setImage] = useState("");
   const [open, setOpen] = useState(false);
-  const handleOpen = async () => {    
+  const [logo, setLogo] = useState(null);
+  const handleOpen = async () => {
     setOpen(true);
   };
   const handleClose = () => setOpen(false);
@@ -50,12 +68,21 @@ export default function AddCompany({ fetchItems }) {
   }, [open]);
 
   const handleSubmit = (values) => {
+    const formData = new FormData();
+
+    formData.append("Code", values.Code);
+    formData.append("Name", values.Name);
+    formData.append("Description", values.Description);
+    formData.append("ContactPerson", values.ContactPerson);
+    formData.append("ContactNumber", values.ContactNumber);
+    formData.append("CompanyLogo", logo ? logo : null);
+
     const token = localStorage.getItem("token");
+
     fetch(`${BASE_URL}/Company/CreateCompany`, {
       method: "POST",
-      body: JSON.stringify(values),
+      body: formData,
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
     })
@@ -182,7 +209,7 @@ export default function AddCompany({ fetchItems }) {
                           mb: "5px",
                         }}
                       >
-                       Contact No
+                        Contact No
                       </Typography>
                       <Field
                         as={TextField}
@@ -214,6 +241,34 @@ export default function AddCompany({ fetchItems }) {
                         size="small"
                       />
                     </Grid>
+                  </Grid>
+                  <Grid item xs={12} my={1}>
+                    <Typography>Logo Upload</Typography>
+                    <Button
+                      component="label"
+                      role={undefined}
+                      variant="contained"
+                      fullWidth
+                      tabIndex={-1}
+                      startIcon={<CloudUploadIcon />}
+                    >
+                      Upload files
+                      <VisuallyHiddenInput
+                        type="file"
+                        onChange={(event) => {
+                          var file = event.target.files[0]
+                          setLogo(file);
+                          setImage(URL.createObjectURL(file));
+                        }}
+                        multiple
+                      />
+                    </Button>
+                  </Grid>
+
+                  <Grid item xs={12} my={1}>
+                    {image != "" ?
+                      <Box sx={{ width: "100%", height: 200, backgroundSize: 'cover', backgroundImage: `url(${image})` }}></Box>
+                      : ""}
                   </Grid>
                 </Box>
                 <Box display="flex" justifyContent="space-between">

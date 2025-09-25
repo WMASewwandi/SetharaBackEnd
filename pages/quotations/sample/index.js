@@ -23,7 +23,7 @@ import { Report } from "Base/report";
 import LocalPrintshopIcon from "@mui/icons-material/LocalPrintshop";
 import QuotationConfirmationById from "@/components/UIElements/Modal/QuotationConfirmationById";
 import { projectStatusType } from "@/components/types/types";
-import UpdateConfirmQuotation from "@/components/UIElements/Modal/UpdateConfirmQuotation";
+// import UpdateConfirmQuotation from "@/components/UIElements/Modal/UpdateConfirmQuotation";
 
 export default function SampleList() {
     const cId = sessionStorage.getItem("category")
@@ -182,12 +182,12 @@ export default function SampleList() {
                                                                         </IconButton>
                                                                     </a>
                                                                 </Tooltip></> : ""}
-                                                            <UpdateConfirmQuotation
+                                                            {/* <UpdateConfirmQuotation
                                                                 fetchItems={fetchQuotationList}
                                                                 sentQuotId={item.id}
                                                                 type={8}
                                                                 isConfirm={false}
-                                                            />
+                                                            /> */}
                                                             <QuotationConfirmationById
                                                                 id={item.quotationId}
                                                                 fetchItems={fetchQuotationList}

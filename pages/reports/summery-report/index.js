@@ -11,60 +11,80 @@ import {
 } from "@mui/material";
 import styles from "@/styles/PageTitle.module.css";
 import Link from "next/link";
-import CompanyProfit from "@/components/UIElements/Modal/Reports/Summery/CompanyProfit";
+
+import CompanyWiseProfit from "@/components/UIElements/Modal/Reports/Summery/CompanyWiseProfit";
 import DailyDepositSummary from "@/components/UIElements/Modal/Reports/Summery/DailyDepositSummary";
 import ProfitabilityReport from "@/components/UIElements/Modal/Reports/Summery/ProfitabilityReport";
 import OutstandingReport from "@/components/UIElements/Modal/Reports/Summery/OutstandingReport";
-import StockBalanceReport from "@/components/UIElements/Modal/Reports/Summery/StockBalanceReport";
+import StockBalance from "@/components/UIElements/Modal/Reports/Summery/StockBalance";
 import SalesSummaryReport from "@/components/UIElements/Modal/Reports/Summery/SalesSummaryReport";
-import ApointmentReport from "@/components/UIElements/Modal/Reports/Summery/ApointmentReport";
-import ReservationStatusReport from "@/components/UIElements/Modal/Reports/Summery/ReservationStatusReport";
+import ReservationAppointmentTypeReport from "@/components/UIElements/Modal/Reports/Summery/ReservationAppointmentTypeReport";
+import ReservationTypeReport from "@/components/UIElements/Modal/Reports/Summery/ReservationTypeReport";
 import ReservationSalesReport from "@/components/UIElements/Modal/Reports/Summery/ReservationSalesReport";
-import IsReportSettingEnabled from "@/components/utils/IsReportSettingEnabled";
 import FiscalPeriodReport from "@/components/UIElements/Modal/Reports/Summery/FiscalPeriodReport";
 import CashFlowSummaryReport from "@/components/UIElements/Modal/Reports/Summery/CashFlowSummaryReport";
 import CustomerPaymentSummaryReport from "@/components/UIElements/Modal/Reports/Summery/CustomerPaymentSummaryReport";
+import DoctorWiseSalesSummaryReport from "@/components/UIElements/Modal/Reports/Summery/DoctorWiseSalesSummaryReport";
 
-const rawReports = [
-  { id: 1, name: "Company Profit Report", reportName: "CompanyWiseProfit", component: CompanyProfit, docName: "PrintDocumentsSupplierDateLocal" },
-  { id: 2, name: "Stock Balance", reportName: "StockBalance", component: StockBalanceReport, docName: "PrintDocumentsStockFilterLocal" },
-  { id: 3, name: "Daily Deposit Summary", reportName: "DailyDepositSummary", component: DailyDepositSummary, docName: "PrintDocumentsBankLocal" },
-  { id: 4, name: "Profitability Report", reportName: "ProfitabilityReport", component: ProfitabilityReport, docName: "PrintDocumentsCustomerDateLocal" },
-  { id: 5, name: "Customer Outstanding Report", reportName: "OutstandingReport", component: OutstandingReport, docName: "PrintDocumentsByCustomerIdLocal" },
-  { id: 6, name: "Sales Summary Report", reportName: "SalesSummaryReport", component: SalesSummaryReport, docName: "PrintDocumentsDateRangeLocal" },
-  { id: 7, name: "Next Appointment Type Report", reportName: "ReservationAppointmentTypeReport", component: ApointmentReport, docName: "PrintNextAppointmentLocal" },
-  { id: 8, name: "Reservation Status Report", reportName: "ReservationTypeReport", component: ReservationStatusReport, docName: "PrintReservationTypeLocal" },
-  { id: 9, name: "Reservation Sales Report", reportName: "ReservationSalesReport", component: ReservationSalesReport, docName: "PrintReservationSalesLocal" },
-  { id: 10, name: "Fiscal Period Report", reportName: "FiscalPeriodReport", component: FiscalPeriodReport, docName: "PrintDocumentsLocal" },
-  { id: 11, name: "Cash Flow Summary Report", reportName: "CashFlowSummaryReport", component: CashFlowSummaryReport, docName: "PrintCashFlowSummaryReportLocal" },
-  { id: 12, name: "Customer Payment Summary Report", reportName: "CustomerPaymentSummaryReport", component: CustomerPaymentSummaryReport, docName: "PrintCustomerPaymentSummaryReportLocal" },
-];
+import BASE_URL from "Base/api";
 
+const componentMap = {
+  CompanyWiseProfit,
+  StockBalance,
+  DailyDepositSummary,
+  ProfitabilityReport,
+  OutstandingReport,
+  SalesSummaryReport,
+  ReservationAppointmentTypeReport,
+  ReservationTypeReport,
+  ReservationSalesReport,
+  FiscalPeriodReport,
+  CashFlowSummaryReport,
+  CustomerPaymentSummaryReport,
+  DoctorWiseSalesSummaryReport
+};
 
 const SummeryReports = () => {
-  const [enabledReports, setEnabledReports] = useState([]);
+  const [reports, setReports] = useState([]);
+  const role = localStorage.getItem("role");
+
+  const fetchReports = async (role) => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(
+        `${BASE_URL}/ReportSetting/GetAllEnabledSummaryReportsByRoleId?roleId=${role}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) throw new Error("Failed to fetch permissions");
+      const data = await response.json();
+
+      const reportsWithComponents = data.result.map((report) => {
+        const ReportComponent = componentMap[report.reportName];
+        return {
+          ...report,
+          component: ReportComponent
+            ? React.createElement(ReportComponent, {
+                docName: report.documentName,
+                reportName: report.reportName,
+              })
+            : null,
+        };
+      });
+
+      setReports(reportsWithComponents);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
 
   useEffect(() => {
-    const fetchSettings = async () => {
-      const results = await Promise.all(
-        rawReports.map(async (report) => {
-          const isEnabled = await IsReportSettingEnabled(report.reportName);
-          return isEnabled
-            ? {
-                ...report,
-                component: React.createElement(report.component, {
-                  docName: report.docName,
-                  reportName: report.reportName,
-                }),
-              }
-            : null;
-        })
-      );
-      setEnabledReports(results.filter(Boolean));
-    };
-
-    fetchSettings();
-  }, []);
+    if (role) fetchReports(role);
+  }, [role]);
 
   return (
     <>
@@ -89,15 +109,15 @@ const SummeryReports = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {enabledReports.length === 0 ? (
+                {reports.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={3}>No Reports Available</TableCell>
                   </TableRow>
                 ) : (
-                  enabledReports.map((report, index) => (
-                    <TableRow key={report.id}>
+                  reports.map((report, index) => (
+                    <TableRow key={report.id || index}>
                       <TableCell>{index + 1}</TableCell>
-                      <TableCell>{report.name}</TableCell>
+                      <TableCell>{report.title || report.name}</TableCell>
                       <TableCell align="right">{report.component}</TableCell>
                     </TableRow>
                   ))

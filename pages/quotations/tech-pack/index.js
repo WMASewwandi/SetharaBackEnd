@@ -21,7 +21,7 @@ import { Catelogue } from "Base/catelogue";
 import ShareReports from "@/components/UIElements/Modal/Reports/ShareReports";
 import { Report } from "Base/report";
 import LocalPrintshopIcon from "@mui/icons-material/LocalPrintshop";
-import UpdateConfirmQuotation from "@/components/UIElements/Modal/UpdateConfirmQuotation";
+// import UpdateConfirmQuotation from "@/components/UIElements/Modal/UpdateConfirmQuotation";
 import { projectStatusType } from "@/components/types/types";
 
 export default function TechPackList() {
@@ -183,7 +183,7 @@ export default function TechPackList() {
                                                                         </IconButton>
                                                                     </a>
                                                                 </Tooltip></> : ""}
-                                                            <UpdateConfirmQuotation
+                                                            {/* <UpdateConfirmQuotation
                                                                 fetchItems={fetchQuotationList}
                                                                 sentQuotId={item.id}
                                                                 type={7}
@@ -194,7 +194,7 @@ export default function TechPackList() {
                                                                 sentQuotId={item.id}
                                                                 type={4}
                                                                 isConfirm={true}
-                                                            />
+                                                            /> */}
                                                         </Box>
                                                     </TableCell>
                                                 }

@@ -12,10 +12,46 @@ import {
 } from "@mui/material";
 
 import Logout from "@mui/icons-material/Logout";
+import { useEffect } from "react";
+import BASE_URL from "Base/api";
+import KeyIcon from '@mui/icons-material/Key';
+import { useRouter } from "next/router";
+import PersonIcon from '@mui/icons-material/Person';
 
 const Profile = () => {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
+  const [user, setUser] = React.useState(null);
+  const userEmail = localStorage.getItem("user");
+
+  const fetchUser = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const query = `${BASE_URL}/User/GetUserDetailByEmail?email=${userEmail}`;
+
+      const response = await fetch(query, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch items");
+
+      const data = await response.json();
+      setUser(data.result);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+
+  const router = useRouter();
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -30,10 +66,13 @@ const Profile = () => {
     window.location.href = "/authentication/sign-in/";
   };
 
-  const userType =
-    typeof localStorage !== "undefined" ? localStorage.getItem("type") : null;
-  const userName =
-    typeof localStorage !== "undefined" ? localStorage.getItem("user") : null;
+  const navigateToChangePassword = () => {
+    router.push('/change-password/');
+  };
+
+  const navigateToProfile = () => {
+    router.push('/profile/');
+  };
 
   return (
     <>
@@ -48,8 +87,8 @@ const Profile = () => {
           className="ml-2"
         >
           <Avatar
-            src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
-            alt="Adison Jeck"
+            src={user && user.profilePhoto ? user.profilePhoto : "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
+            alt={user ? user.firstName : "User"}
             sx={{ width: 40, height: 40 }}
           />
         </IconButton>
@@ -95,12 +134,12 @@ const Profile = () => {
       >
         <MenuItem>
           <Avatar
-            src="https://img.freepik.com/premium-vector/user-profile-icon-flat-style-member-avatar-vector-illustration-isolated-background-human-permission-sign-business-concept_157943-15752.jpg"
+            src={user && user.profilePhoto ? user.profilePhoto : "https://img.freepik.com/premium-vector/user-profile-icon-flat-style-member-avatar-vector-illustration-isolated-background-human-permission-sign-business-concept_157943-15752.jpg"}
             className="mr-1"
           />
           <Box>
             <Typography sx={{ fontSize: "11px", color: "#757FEF" }}>
-              {userType == 1 ? "Admin" : "User"}
+              {user ? user.userRoleName : "User"}
             </Typography>
             <Typography
               sx={{
@@ -109,12 +148,28 @@ const Profile = () => {
                 fontWeight: "500",
               }}
             >
-              {userName}
+              {user ? user.email : "User"}
             </Typography>
           </Box>
         </MenuItem>
 
         <Divider />
+        <MenuItem onClick={navigateToProfile}>
+          <ListItemIcon sx={{ mr: "-8px", mt: "-3px" }}>
+            <PersonIcon fontSize="small" />
+          </ListItemIcon>
+          <Typography fontSize="13px" color="inherit">
+            Profile
+          </Typography>
+        </MenuItem>
+        <MenuItem onClick={navigateToChangePassword}>
+          <ListItemIcon sx={{ mr: "-8px", mt: "-3px" }}>
+            <KeyIcon fontSize="small" />
+          </ListItemIcon>
+          <Typography fontSize="13px" color="inherit">
+            Change Password
+          </Typography>
+        </MenuItem>
         <MenuItem onClick={handleLogout}>
           <ListItemIcon sx={{ mr: "-8px", mt: "-3px" }}>
             <Logout fontSize="small" />

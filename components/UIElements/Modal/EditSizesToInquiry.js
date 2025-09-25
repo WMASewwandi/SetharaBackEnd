@@ -190,7 +190,7 @@ export default function EditSizesToInquiry({ fetchItems,inquiry }) {
       .then((data) => {
         if (data.statusCode == 200) {
           toast.success(data.message);
-          setOpen(false);
+          handleClose();
           if(inquiry){
             fetchItems(inquiry.inquiryId,inquiry.optionId,inquiry.windowType);
           }else{

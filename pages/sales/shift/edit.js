@@ -30,8 +30,6 @@ const style = {
   width: { lg: 700, xs: 350 },
   bgcolor: "background.paper",
   boxShadow: 24,
-  maxHeight: '90vh',
-  overflowY: 'scroll',
   p: 3,
 };
 
@@ -166,84 +164,53 @@ export default function EditShift({ fetchItems, item }) {
                         End Shift
                       </Typography>
                     </Grid>
-                    <Grid item xs={12} lg={3} mt={2}>
-                      <Typography
-                        sx={{
-                          fontWeight: "500",
-                          fontSize: "14px",
-                          mb: "5px",
-                        }}
-                      >
-                        Terminal
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={12} lg={5} mt={2}>
-                      <TextField
-                        size="small"
-                        fullWidth
-                        value={item.terminalCode}
-                      />
-                    </Grid>
-                    <Grid item xs={12}>
-                      <Typography fontWeight={500} my={2}>
-                        Cash Denominations
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={12} lg={6}>
-                      <TableContainer>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Value</TableCell>
-                              <TableCell>X</TableCell>
-                              <TableCell>Qty</TableCell>
-                              <TableCell>Total</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {cashData.slice(0, 5).map((row, index) => (
-                              <TableRow key={row.val}>
-                                <TableCell>{row.val}</TableCell>
-                                <TableCell>X</TableCell>
-                                <TableCell>
-                                  <TextField
-                                    inputRef={index === 0 ? inputRef : null}
-                                    type="number"
-                                    size="small"
-                                    value={row.qty}
-                                    onChange={(e) =>
-                                      updateQty(index, e.target.value)
-                                    }
-                                  />
-                                </TableCell>
-                                <TableCell>{row.total.toFixed(2)}</TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
-                    </Grid>
 
-                    <Grid item xs={12} lg={6}>
-                      <TableContainer>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Value</TableCell>
-                              <TableCell>X</TableCell>
-                              <TableCell>Qty</TableCell>
-                              <TableCell>Total</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {cashData.slice(5).map((row, idx) => {
-                              const index = idx + 5;
-                              return (
+                  </Grid>
+
+                  <Box sx={{ maxHeight: '60vh', overflowY: 'scroll' }}>
+                    <Grid container>
+                      <Grid item xs={12} lg={3} mt={2}>
+                        <Typography
+                          sx={{
+                            fontWeight: "500",
+                            fontSize: "14px",
+                            mb: "5px",
+                          }}
+                        >
+                          Terminal
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={12} lg={5} mt={2}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          value={item.terminalCode}
+                        />
+                      </Grid>
+                      <Grid item xs={12}>
+                        <Typography fontWeight={500} my={2}>
+                          Cash Denominations
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={12} lg={6}>
+                        <TableContainer>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Value</TableCell>
+                                <TableCell>X</TableCell>
+                                <TableCell>Qty</TableCell>
+                                <TableCell>Total</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {cashData.slice(0, 5).map((row, index) => (
                                 <TableRow key={row.val}>
                                   <TableCell>{row.val}</TableCell>
                                   <TableCell>X</TableCell>
                                   <TableCell>
                                     <TextField
+                                      inputRef={index === 0 ? inputRef : null}
                                       type="number"
                                       size="small"
                                       value={row.qty}
@@ -254,32 +221,69 @@ export default function EditShift({ fetchItems, item }) {
                                   </TableCell>
                                   <TableCell>{row.total.toFixed(2)}</TableCell>
                                 </TableRow>
-                              );
-                            })}
-                          </TableBody>
-                          <TableFooter>
-                            <TableRow>
-                              <TableCell colSpan={3}>Total Amount</TableCell>
-                              <TableCell>{getTotalAmount().toFixed(2)}</TableCell>
-                            </TableRow>
-                          </TableFooter>
-                        </Table>
-                      </TableContainer>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+                      </Grid>
+
+                      <Grid item xs={12} lg={6}>
+                        <TableContainer>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Value</TableCell>
+                                <TableCell>X</TableCell>
+                                <TableCell>Qty</TableCell>
+                                <TableCell>Total</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {cashData.slice(5).map((row, idx) => {
+                                const index = idx + 5;
+                                return (
+                                  <TableRow key={row.val}>
+                                    <TableCell>{row.val}</TableCell>
+                                    <TableCell>X</TableCell>
+                                    <TableCell>
+                                      <TextField
+                                        type="number"
+                                        size="small"
+                                        value={row.qty}
+                                        onChange={(e) =>
+                                          updateQty(index, e.target.value)
+                                        }
+                                      />
+                                    </TableCell>
+                                    <TableCell>{row.total.toFixed(2)}</TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                            </TableBody>
+                            <TableFooter>
+                              <TableRow>
+                                <TableCell colSpan={3}>Total Amount</TableCell>
+                                <TableCell>{getTotalAmount().toFixed(2)}</TableCell>
+                              </TableRow>
+                            </TableFooter>
+                          </Table>
+                        </TableContainer>
+                      </Grid>
                     </Grid>
-                  </Grid>
-
-
-                  <Grid item xs={12} display="flex" justifyContent="space-between" mt={2}>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={handleClose}
-                    >
-                      Cancel
-                    </Button>
-                    <Button type="submit" variant="contained">
-                      Save
-                    </Button>
+                  </Box>
+                  <Grid container>
+                    <Grid item xs={12} display="flex" justifyContent="space-between" mt={2}>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={handleClose}
+                      >
+                        Cancel
+                      </Button>
+                      <Button type="submit" variant="contained">
+                        Save
+                      </Button>
+                    </Grid>
                   </Grid>
                 </Grid>
               </Form>

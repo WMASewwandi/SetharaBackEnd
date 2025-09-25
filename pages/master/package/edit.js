@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { Checkbox, FormControlLabel, Grid, IconButton, styled, Tooltip, Typography } from "@mui/material";
+import React, { useEffect, useRef, useState } from "react";
+import { ButtonGroup, Checkbox, FormControlLabel, Grid, IconButton, InputAdornment, MenuItem, Select, styled, Tooltip, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Modal from "@mui/material/Modal";
@@ -39,11 +39,25 @@ const validationSchema = Yup.object().shape({
   PackageName: Yup.string().required("Name is required"),
   Description: Yup.string().required("Description is required"),
   Duration: Yup.string().required("Duration is required"),
-  Rate: Yup.string().required("Rate is required"),
+  Rate: Yup.number()
+    .typeError("Rate must be a number")
+    .required("Rate is required"),
+  PackageCost: Yup.number()
+    .typeError("Package Cost must be a number")
+    .required("Package Cost is required")
+    .test(
+      "max-cost",
+      "Package Cost cannot be more than Rate",
+      function (value) {
+        const { Rate } = this.parent;
+        return value <= Rate;
+      }
+    )
 });
 
 export default function EditPackage({ item, fetchItems }) {
   const [open, setOpen] = React.useState(false);
+  const [unit, setUnit] = useState("Min");
   const handleClose = () => setOpen(false);
   const inputRef = useRef(null);
 
@@ -68,7 +82,9 @@ export default function EditPackage({ item, fetchItems }) {
     formData.append("PackageName", values.PackageName);
     formData.append("Description", values.Description);
     formData.append("Duration", values.Duration);
-    formData.append("Rate", values.Rate);
+    formData.append("DurationUnit", unit);
+    formData.append("Rate", parseFloat(values.Rate));
+    formData.append("PackageCost", parseFloat(values.PackageCost));
     formData.append("FileName", values.FileName ? values.FileName : "");
     formData.append("IsActive", values.IsActive);
     if (values.File) {
@@ -112,7 +128,8 @@ export default function EditPackage({ item, fetchItems }) {
               PackageName: item.packageName || "",
               Description: item.description || "",
               Duration: item.duration || "",
-              Rate: item.rate || 0,
+              Rate: item.rate || "",
+              PackageCost: item.packageCost || "",
               File: null,
               FileName: "",
               IsActive: item.isActive || true,
@@ -134,7 +151,7 @@ export default function EditPackage({ item, fetchItems }) {
                       Edit Package
                     </Typography>
                   </Grid>
-                  <Box>
+                  <Box sx={{ maxHeight: '60vh', overflowY: 'scroll' }}>
                     <Grid container spacing={1}>
                       <Grid item xs={12}>
                         <Typography
@@ -190,6 +207,21 @@ export default function EditPackage({ item, fetchItems }) {
                           type="text"
                           error={touched.Duration && Boolean(errors.Duration)}
                           helperText={touched.Duration && errors.Duration}
+                          InputProps={{
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                <Select
+                                  value={unit}
+                                  onChange={(e) => setUnit(e.target.value)}
+                                  variant="standard"
+                                  sx={{ minWidth: 70 }}
+                                >
+                                  <MenuItem value="Min">Min</MenuItem>
+                                  <MenuItem value="H">H</MenuItem>
+                                </Select>
+                              </InputAdornment>
+                            ),
+                          }}
                         />
                       </Grid>
                       <Grid item xs={12} mt={1}>
@@ -209,6 +241,25 @@ export default function EditPackage({ item, fetchItems }) {
                           type="text"
                           error={touched.Rate && Boolean(errors.Rate)}
                           helperText={touched.Rate && errors.Rate}
+                        />
+                      </Grid>
+                      <Grid item xs={12} mt={1}>
+                        <Typography
+                          sx={{
+                            fontWeight: "500",
+                            fontSize: "14px",
+                            mb: "5px",
+                          }}
+                        >
+                          Package Cost
+                        </Typography>
+                        <Field
+                          as={TextField}
+                          fullWidth
+                          name="PackageCost"
+                          type="text"
+                          error={touched.PackageCost && Boolean(errors.PackageCost)}
+                          helperText={touched.PackageCost && errors.PackageCost}
                         />
                       </Grid>
                       <Grid item xs={12} mt={1}>
